@@ -247,9 +247,9 @@
     <div class="beat-text">
       <h3>按接入分支写入档位</h3>
       <p>
-        <span class="seg" data-seg="effort-12" data-say="对 GPT 六 Codex，Pi 一点六点零起固定顶层 effort，并在每次请求的 input 末尾追加一个 configuration update 项，写当前档位。扩展不动顶层，只把这一项的档位换成本次决策。档位写在 input 里这条消息的位置上，这就是原位。">对 GPT-6 Codex，Pi 1.6.0 起固定顶层 effort，并在每次请求的 input 末尾追加一个 <code>configuration_update</code> 项，写当前档位。扩展不动顶层，只把这一项的档位换成本次决策。档位写在 input 里这条消息的位置上，这就是「原位」。</span>
-        <span class="seg" data-seg="effort-13" data-say="回复结束时，扩展把实际发送的档位写回这条助手回复的 provider thinking level。下一次请求里，Pi 按它在原位置重放这一项，开头逐项不变。">回复结束时，扩展把实际发送的档位写回这条助手回复的 <code>providerThinkingLevel</code>。下一次请求里，Pi 按它在原位置重放这一项，开头逐项不变。</span>
-        <span class="seg" data-seg="effort-14" data-say="决策和 Pi 写入的档位相同时，扩展不改请求。Pi 一点六点零之前，或模型关闭 compat 点 supports mid convo effort 时，请求里没有末尾这一项，扩展走旧路径：顶层保持基线，在当前用户消息前插入一项；档位回到基线时也插入一项，抵消之前那一项。">决策和 Pi 写入的档位相同时，扩展不改请求。Pi 1.6.0 之前，或模型关闭 <code>compat.supportsMidConvoEffort</code> 时，请求里没有末尾这一项，扩展走旧路径：顶层保持基线，在当前用户消息前插入一项；档位回到基线时也插入一项，抵消之前那一项。</span>
+        <span class="seg" data-seg="effort-12" data-say="对 GPT 六 Codex，Pi 一点六点一起把会话里的第一个档位放在顶层 effort，之后档位变化时才在 input 里写一个 configuration update 项，末尾这一项也只在本轮档位变化时出现。扩展先算出请求里已经生效的档位，再按本次决策改写：没有历史档位时改顶层；末尾已有这一项时换成决策的档位，与已生效的档位相同就删掉；末尾没有时追加一项。档位写在 input 里这条消息的位置上，这就是原位。">对 GPT-6 Codex，Pi 1.6.1 起把会话里的第一个档位放在顶层 effort，之后档位变化时才在 input 里写一个 <code>configuration_update</code> 项，末尾这一项也只在本轮档位变化时出现。扩展先算出请求里已经生效的档位，再按本次决策改写：没有历史档位时改顶层；末尾已有这一项时换成决策的档位，与已生效的档位相同就删掉；末尾没有时追加一项。档位写在 input 里这条消息的位置上，这就是「原位」。</span>
+        <span class="seg" data-seg="effort-13" data-say="回复结束时，扩展把实际发送的档位写回这条助手回复的 provider thinking level。下一次请求里，Pi 按它重建顶层和各项 update，开头逐项不变。">回复结束时，扩展把实际发送的档位写回这条助手回复的 <code>providerThinkingLevel</code>。下一次请求里，Pi 按它重建顶层和各项 update，开头逐项不变。</span>
+        <span class="seg" data-seg="effort-14" data-say="决策和 Pi 本轮的档位相同时，扩展不改请求。Pi 一点六点零的顶层固定为 medium，末尾总有一项，扩展同样替换或删除这一项。Pi 一点六点零之前，或模型关闭 compat 点 supports mid convo effort 时，Pi 不写这一项，扩展走旧路径：顶层保持基线，在当前用户消息前插入一项；档位回到基线时也插入一项，抵消之前那一项。">决策和 Pi 本轮的档位相同时，扩展不改请求。Pi 1.6.0 的顶层固定为 medium，末尾总有一项，扩展同样替换或删除这一项。Pi 1.6.0 之前，或模型关闭 <code>compat.supportsMidConvoEffort</code> 时，Pi 不写这一项，扩展走旧路径：顶层保持基线，在当前用户消息前插入一项；档位回到基线时也插入一项，抵消之前那一项。</span>
         <span class="seg" data-seg="effort-14a" data-say="Anthropic 协议分支使用 Pi 原生标记。扩展只修改 Pi 已生成的末尾空 system 消息里的 output config 点 effort。顶层 output config、thinking 和历史消息不变。message end 保存实际发送的 provider thinking level，供 Pi 重放历史标记。主会话 thinking 基线不变。">Anthropic 协议分支使用 Pi 原生标记。扩展只修改 Pi 已生成的末尾空 <code>system</code> 消息里的 <code>output_config.effort</code>。顶层 <code>output_config</code>、<code>thinking</code> 和历史消息不变。<code>message_end</code> 保存实际发送的 <code>providerThinkingLevel</code>，供 Pi 重放历史标记。主会话 thinking 基线不变。</span>
         <span class="seg" data-seg="effort-14b" data-say="同一 Anthropic 协议请求由提供方内部重建或重试时，扩展复用原模型快照。流式期间切换模型后，旧回复仍保存实际档位。扩展不干预 Pi 的 max tokens 为 1 的缓存预热回放。当前没有请求 ID 可用于区分请求，因此 max tokens 为 1 的主请求也不自动调整；等待 Pi 暴露请求 ID 后再区分。">同一 Anthropic 协议请求由提供方内部重建或重试时，扩展复用原模型快照。流式期间切换模型后，旧回复仍保存实际档位。扩展不干预 Pi 的 <code>max_tokens: 1</code> 缓存预热回放。当前没有请求 ID 可用于区分请求，因此 <code>max_tokens: 1</code> 的主请求也不自动调整；等待 Pi 暴露请求 ID 后再区分。</span>
         <span class="seg" data-seg="effort-14c" data-say="Antigravity 是独立分支，不使用 Anthropic 消息级 output config。插件不触发 on payload，所以扩展在 context with system 分类后临时包装原生 stream simple。扩展只改匹配当前 session、末条消息时间戳和模型的主请求 options 点 reasoning，交给插件按 low、medium、high 后缀的 runtime ID 路由。max 和 x high 夹到 high，会话 thinking 和历史上下文不变。">Antigravity 是独立分支，不使用 Anthropic 消息级 <code>output_config</code>。插件不触发 <code>onPayload</code>，所以扩展在 <code>context_with_system</code> 分类后临时包装原生 <code>streamSimple</code>。扩展只改匹配当前 session、末条消息 <code>timestamp</code> 和模型的主请求 <code>options.reasoning</code>，交给插件按 <code>-low</code>、<code>-medium</code>、<code>-high</code> runtime ID 路由。<code>max</code> 和 <code>xhigh</code> 夹到 <code>high</code>，会话 thinking 和历史上下文不变。</span>
@@ -259,60 +259,53 @@
     </div>
     <figure class="beat-fig" id="fig-effort-4">
       <div class="fig-scroll">
-        <svg viewBox="0 0 656 236" role="img" aria-labelledby="fig-effort-4-title fig-effort-4-desc">
-          <title id="fig-effort-4-title">Codex 替换末尾的 configuration_update：请求开头的对比</title>
-          <desc id="fig-effort-4-desc">Codex 示例（Pi 1.6.0）：顶层由 Pi 固定为 medium，每次请求的 input 末尾有一个 update。请求 1 是 U1 和 medium 的 update。请求 2 末尾的 update 被扩展换成 xhigh，开头等于请求 1。请求 3 在原位置重放 xhigh 的 update，开头等于整个请求 2；末尾的 update 是 medium，等于基线，扩展不改写。</desc>
+        <svg viewBox="0 0 560 236" role="img" aria-labelledby="fig-effort-4-title fig-effort-4-desc">
+          <title id="fig-effort-4-title">Codex 按 Pi 1.6.1 起的请求形态写入档位：请求开头的对比</title>
+          <desc id="fig-effort-4-desc">Codex 示例（Pi 1.7.0）：基线 medium。请求 1 没有历史档位，扩展把顶层从 medium 改成 xhigh。请求 2 的顶层由 Pi 按写回的 A1 取 xhigh，Pi 追加在末尾的 medium update 与已生效的 xhigh 不同，但决策也是 xhigh，扩展删掉这一项，开头等于请求 1。请求 3 开头等于整个请求 2；末尾的 medium update 等于决策，扩展不改写。</desc>
 
-          <text class="t-cap" x="134" y="18" text-anchor="middle">顶层 effort（Pi 固定）</text>
+          <text class="t-cap" x="134" y="18" text-anchor="middle">顶层 effort</text>
           <text class="t-cap" x="200" y="18">input 列表（按顺序）</text>
 
           <text class="t-sub" x="16" y="53">请求 1</text>
-            <rect class="n" x="80" y="32" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="53" text-anchor="middle">medium</text>
+            <rect class="n is-focal" x="80" y="32" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="53" text-anchor="middle">xhigh</text>
             <rect class="n" x="200" y="32" width="50" height="32" rx="4"/><text class="t-mono" x="225" y="53" text-anchor="middle">U1</text>
-            <rect class="n" x="256" y="32" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="281" y="45" text-anchor="middle">update</text><text class="t-mono" x="281" y="59" text-anchor="middle">medium</text>
+            <text class="t-cap" x="262" y="53">顶层由 medium 改为 xhigh</text>
 
           <g data-cue="effort-12">
             <text class="t-sub" x="16" y="101">请求 2</text>
-            <rect class="n" x="80" y="80" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="101" text-anchor="middle">medium</text>
+            <rect class="n" x="80" y="80" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="101" text-anchor="middle">xhigh</text>
             <rect class="n" x="200" y="80" width="50" height="32" rx="4"/><text class="t-mono" x="225" y="101" text-anchor="middle">U1</text>
-            <rect class="n" x="256" y="80" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="281" y="93" text-anchor="middle">update</text><text class="t-mono" x="281" y="107" text-anchor="middle">medium</text>
-            <rect class="n" x="312" y="80" width="50" height="32" rx="4"/><text class="t-mono" x="337" y="101" text-anchor="middle">A1</text>
-            <rect class="n" x="368" y="80" width="50" height="32" rx="4"/><text class="t-mono" x="393" y="101" text-anchor="middle">U2</text>
-            <rect class="n is-focal" x="424" y="80" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="449" y="93" text-anchor="middle">update</text><text class="t-mono" x="449" y="107" text-anchor="middle">xhigh</text>
-            <rect x="80" y="120" width="226" height="6" rx="2" style="fill:var(--ok)">
-              <animate attributeName="width" from="0" to="226" dur="0.8s" begin="indefinite" fill="freeze"/>
+            <rect class="n" x="256" y="80" width="50" height="32" rx="4"/><text class="t-mono" x="281" y="101" text-anchor="middle">A1</text>
+            <rect class="n" x="312" y="80" width="50" height="32" rx="4"/><text class="t-mono" x="337" y="101" text-anchor="middle">U2</text>
+            <rect class="n is-focal" x="368" y="80" width="50" height="32" rx="4" style="stroke-dasharray:4 3;fill:none"/>
+            <text class="t-sub" x="393" y="93" text-anchor="middle">删除</text><text class="t-mono" x="393" y="107" text-anchor="middle">medium</text>
+            <rect x="80" y="120" width="170" height="6" rx="2" style="fill:var(--ok)">
+              <animate attributeName="width" from="0" to="170" dur="0.8s" begin="indefinite" fill="freeze"/>
             </rect>
-            <rect x="312" y="120" width="162" height="6" rx="2" style="fill:var(--soft)"/>
+            <rect x="256" y="120" width="106" height="6" rx="2" style="fill:var(--soft)"/>
             <text class="t-cap" x="80" y="146">与请求 1 相同</text>
-            <text class="t-cap" x="312" y="146">新增：末尾项换成 xhigh</text>
+            <text class="t-cap" x="256" y="146">新增；末尾 update 删除</text>
           </g>
 
           <g data-cue="effort-13">
             <text class="t-sub" x="16" y="181">请求 3</text>
-            <rect class="n" x="80" y="160" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="181" text-anchor="middle">medium</text>
+            <rect class="n" x="80" y="160" width="108" height="32" rx="4"/><text class="t-mono" x="134" y="181" text-anchor="middle">xhigh</text>
             <rect class="n" x="200" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="225" y="181" text-anchor="middle">U1</text>
-            <rect class="n" x="256" y="160" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="281" y="173" text-anchor="middle">update</text><text class="t-mono" x="281" y="187" text-anchor="middle">medium</text>
-            <rect class="n" x="312" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="337" y="181" text-anchor="middle">A1</text>
-            <rect class="n" x="368" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="393" y="181" text-anchor="middle">U2</text>
-            <rect class="n" x="424" y="160" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="449" y="173" text-anchor="middle">update</text><text class="t-mono" x="449" y="187" text-anchor="middle">xhigh</text>
-            <rect x="80" y="200" width="394" height="6" rx="2" style="fill:var(--ok)">
-              <animate attributeName="width" from="0" to="394" dur="1.2s" begin="indefinite" fill="freeze"/>
+            <rect class="n" x="256" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="281" y="181" text-anchor="middle">A1</text>
+            <rect class="n" x="312" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="337" y="181" text-anchor="middle">U2</text>
+            <rect x="80" y="200" width="282" height="6" rx="2" style="fill:var(--ok)">
+              <animate attributeName="width" from="0" to="282" dur="1.2s" begin="indefinite" fill="freeze"/>
             </rect>
-            <text class="t-cap" x="80" y="226">与整个请求 2 相同，xhigh 的 update 在原位置</text>
+            <text class="t-cap" x="80" y="226">与整个请求 2 相同</text>
           </g>
 
           <g data-cue="effort-14">
-            <rect class="n" x="480" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="505" y="181" text-anchor="middle">A2</text>
-            <rect class="n" x="536" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="561" y="181" text-anchor="middle">U3</text>
-            <rect class="n" x="592" y="160" width="50" height="32" rx="4"/>
-            <text class="t-sub" x="617" y="173" text-anchor="middle">update</text><text class="t-mono" x="617" y="187" text-anchor="middle">medium</text>
-            <rect x="480" y="200" width="162" height="6" rx="2" style="fill:var(--soft)"/>
-            <text class="t-cap" x="642" y="226" text-anchor="end">新增：等于基线，不改写</text>
+            <rect class="n" x="368" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="393" y="181" text-anchor="middle">A2</text>
+            <rect class="n" x="424" y="160" width="50" height="32" rx="4"/><text class="t-mono" x="449" y="181" text-anchor="middle">U3</text>
+            <rect class="n" x="480" y="160" width="50" height="32" rx="4"/>
+            <text class="t-sub" x="505" y="173" text-anchor="middle">update</text><text class="t-mono" x="505" y="187" text-anchor="middle">medium</text>
+            <rect x="368" y="200" width="162" height="6" rx="2" style="fill:var(--soft)"/>
+            <text class="t-cap" x="530" y="226" text-anchor="end">新增：等于决策，不改写</text>
           </g>
         </svg>
       </div>
@@ -323,13 +316,13 @@
       <ul class="fig-notes">
         <li>上图和 JSON 只描述 Codex。Anthropic 协议分支使用 Pi 原生空 <code>system</code> 消息标记，不插入 <code>configuration_update</code>。Antigravity 分支只修改匹配请求的 <code>options.reasoning</code>，不使用这两种机制。</li>
         <li>Antigravity wrapper 保留原 <code>oauth</code>、<code>headers</code>、<code>images</code> 和 <code>refreshModels</code>。注册和恢复时携带 <code>provider.getAllModels</code> 当前动态目录，包括 chat、image 和 classifier 模型，并按 <code>type + id</code> 补回 registered model 的 <code>headers</code>。</li>
-        <li>Codex 的改写发生在 <code>before_provider_request</code>，只替换 <code>input</code> 末尾 update 的档位。决策等于该档位或还没有决策时，请求原样发出。</li>
+        <li>Codex 的改写发生在 <code>before_provider_request</code>，只动顶层 effort 或 <code>input</code> 末尾的 update，历史里的 update 不动。决策等于 Pi 本轮的档位或还没有决策时，请求原样发出。</li>
         <li>Pi 1.6.0 之前，或模型关闭 <code>compat.supportsMidConvoEffort</code> 时，扩展自己在用户项前插入 update，每条 update 后面紧跟一个用户项，不会相邻。两条路径的档位都先经过模型的 <code>thinkingLevelMap</code> 映射。</li>
         <li><a href="https://platform.claude.com/docs/en/build-with-claude/effort#change-effort-mid-conversation-beta">Anthropic 官方文档</a>明确 <code>claude-opus-5</code>、<code>claude-opus-5-5</code> 和 <code>claude-sonnet-5-5</code> 支持逐消息 effort，并保持此前缓存前缀。该能力需要 beta <code>mid-conversation-output-config-2026-07-01</code>，由 Pi 负责发送。其他 Opus、Sonnet 版本并非全部支持。</li>
         <li><code>claude-fable-5-2</code> 依据 Pi 1.5.2 目录的 <code>supportsMidConvoEffort: true</code> 和本地序列化结果纳入：两轮请求的末尾标记依次为 <code>[high]</code>、<code>[high, medium]</code>，顶层 effort 和 <code>thinking: adaptive</code> 不变，前一轮消息前缀不变。这次没有向 Fable 发出真实请求。</li>
         <li>仅 GPT-6 Codex：<code>configuration_update</code> 不能和服务端自动压缩、自动截断或 <code>/responses/compact</code> 混用。Pi 在客户端做的压缩不受影响。</li>
       </ul>
-      <figcaption>Codex 示例（Pi 1.6.0）：基线 medium，U1 分为 medium，U2 分为 xhigh，U3 分为 medium。顶层 effort 由 Pi 固定，不随基线变化。色条含义同上图。</figcaption>
+      <figcaption>Codex 示例（Pi 1.7.0）：基线 medium，U1 分为 xhigh，U2 分为 xhigh，U3 分为 medium。顶层 effort 由 Pi 按第一条助手回复写回的档位重建。色条含义同上图。</figcaption>
     </figure>
   </div>
 
@@ -340,7 +333,7 @@
       <p>
         <span class="seg" data-seg="effort-15">决策是会话里的自定义条目，不发给模型。扩展只读当前分支路径上的决策，所以恢复会话、fork 或树导航后，旧消息保持原档位，不重新分类。</span>
         <span class="seg" data-seg="effort-16" data-say="从 A1 另开分支 b 时，扩展仍继承共同祖先 U1 的决策，但读不到分叉后 U2 的决策。U3 是新消息，重新分类。">从 A1 另开分支 b 时，扩展仍继承共同祖先 U1 的决策，但读不到分叉后 U2 的决策。U3 是新消息，重新分类。</span>
-        <span class="seg" data-seg="effort-17">压缩后，强度不回落到基线：末尾项仍按最近一次决策替换；旧路径下，由压缩摘要承接被压缩部分的最后一次决策。</span>
+        <span class="seg" data-seg="effort-17">压缩后，强度不回落到基线：顶层或末尾项仍按最近一次决策改写；旧路径下，由压缩摘要承接被压缩部分的最后一次决策。</span>
       </p>
     </div>
     <figure class="beat-fig" id="fig-effort-5">
@@ -409,7 +402,7 @@
     </div>
     <figure class="beat-fig" id="fig-effort-6">
       <div class="demo" id="effort-demo">
-        <p class="effort-demo-static">演示需要 JavaScript。本演示以 GPT-6 Codex 为例。规则（第一条消息时，当前强度等于基线；基线是 low 时取 medium）：分类结果合格时采用该档位；非 Jev 模型服务报错时先回退一次 Jev，结果无效或概率低于 0.5 时不回退、直接沿用当前强度；等待超过 5 秒时沿用当前强度，不记分类器。采用的档位不等于当前强度时，扩展把请求末尾 <code>configuration_update</code> 的档位改为它，状态栏显示「🧠 〈档位〉 · 基线 〈基线〉 · 〈分类器〉」；等于时显示「🧠 〈基线〉 · 〈分类器〉」；旧路径下项数不一致时显示「🧠 〈基线〉 · 未调整 · 〈分类器〉」。</p>
+        <p class="effort-demo-static">演示需要 JavaScript。本演示以 GPT-6 Codex 为例。规则（第一条消息时，当前强度等于基线；基线是 low 时取 medium）：分类结果合格时采用该档位；非 Jev 模型服务报错时先回退一次 Jev，结果无效或概率低于 0.5 时不回退、直接沿用当前强度；等待超过 5 秒时沿用当前强度，不记分类器。采用的档位不等于当前强度时，扩展把顶层或请求末尾 <code>configuration_update</code> 的档位改为它，状态栏显示「🧠 〈档位〉 · 基线 〈基线〉 · 〈分类器〉」；等于时显示「🧠 〈基线〉 · 〈分类器〉」；旧路径下项数不一致时显示「🧠 〈基线〉 · 未调整 · 〈分类器〉」。</p>
         <form class="effort-demo-form" hidden>
           <div class="effort-demo-grid">
             <label>基线 thinking
@@ -725,7 +718,7 @@
             out("status").textContent = `🧠 ${base} · 未调整 · ${label}`;
           } else {
             out("level").textContent = level === base ? `${level}（等于基线）` : level;
-            out("update").textContent = level === base ? "不改写" : `把末尾 update 的档位改为 ${level}`;
+            out("update").textContent = level === base ? "不改写" : `把顶层或末尾 update 的档位改为 ${level}`;
             out("status").textContent = level === base ? `🧠 ${base} · ${label}` : `🧠 ${level} · 基线 ${base} · ${label}`;
           }
           out("warn").textContent = warn;

@@ -2153,7 +2153,7 @@ test("Pi 已在末尾追加 configuration_update 时只替换该项档位，并�
   messages.push(finalized, toolResult(3));
   const continuation = await send(messages);
   assert.equal(h.calls, 1);
-  assert.deepEqual(updates(continuation), [[2, "xhigh"], [5, "xhigh"]]);
+  assert.deepEqual(updates(continuation), [[2, "xhigh"]], "删除冗余的末尾项");
   assert.ok(isPrefix(first.input, continuation.input));
   messages.push(h.events.get("message_end")({ message: reply(4) }, h.ctx).message);
 
@@ -2223,4 +2223,114 @@ test("thinkingLevelMap 不是同名映射时，末尾档位用映射后的值，
   g.choices = ["medium"];
   const input = nativeInput(messages.slice(0, 2), "low");
   assert.equal((await g.request(messages.slice(0, 2), { input })).input, input, "medium 映射为 null，不写入字面量 medium");
+});
+
+// Pi 1.6.1 起首个档位放在顶层，只有与前一档位不同时才追加 update。
+function deduplicatedNativeInput(messages, model, effort) {
+  const input = [];
+  let base;
+  let prior;
+  const pushEffort = (level) => {
+    if (base === undefined) base = level;
+    else if (level !== prior) input.push({ type: "configuration_update", reasoning: { effort: level } });
+    prior = level;
+  };
+  for (const message of messages) {
+    if (message.role === "assistant" && message.provider === model.provider && message.api === model.api
+      && message.model === model.id && message.providerThinkingLevel !== undefined) pushEffort(message.providerThinkingLevel);
+    input.push(...toInput([message]));
+  }
+  pushEffort(effort);
+  return { base, input };
+}
+
+const nativeCodexModel = () => ({ ...codexModel(), compat: { supportsMidConvoEffort: true } });
+const nativeReply = (h, timestamp) => ({ ...assistant(timestamp), api: h.model.api, provider: h.model.provider,
+  model: h.model.id, providerThinkingLevel: h.thinking });
+
+test("Pi 1.6.1+ 首轮调整顶层档位并写回，下一轮重放与工具续调保持前缀", async () => {
+  const h = setup({ thinking: "high", model: nativeCodexModel() });
+  h.choices = ["xhigh", "medium"];
+  const messages = [system, user(1)];
+  const send = () => h.request(messages, deduplicatedNativeInput(messages, h.model, h.thinking));
+  const finish = (timestamp) => h.events.get("message_end")({ message: nativeReply(h, timestamp) }, h.ctx).message;
+  const first = await send();
+  assert.deepEqual(first.reasoning, { effort: "xhigh", summary: "auto" });
+  assert.deepEqual(first.input, toInput(messages));
+  assert.equal(h.status, "🧠 xhigh · 基线 high · Jev");
+  const reply = finish(2);
+  assert.equal(reply.providerThinkingLevel, "xhigh");
+  assert.equal(h.events.get("message_end")({ message: nativeReply(h, 2) }, h.ctx), undefined);
+
+  messages.push(reply, toolResult(3));
+  const continuation = await send();
+  assert.equal(h.calls, 1);
+  assert.deepEqual(continuation.reasoning, first.reasoning);
+  assert.ok(isPrefix(first.input, continuation.input));
+  assert.deepEqual(updates(continuation), [], "删除与历史档位重复的末尾项");
+  const continuedReply = finish(4);
+  assert.equal(continuedReply.providerThinkingLevel, "xhigh");
+  messages.push(continuedReply, user(5));
+  const second = await send();
+  assert.equal(h.calls, 2);
+  assert.deepEqual(second.reasoning, first.reasoning);
+  assert.ok(isPrefix(continuation.input, second.input));
+  assert.deepEqual(updates(second), [[second.input.length - 1, "medium"]], "替换末尾项");
+  assert.equal(finish(6).providerThinkingLevel, "medium");
+});
+
+test("Pi 1.6.1+ 无末尾项且有历史档位时追加 update，工具续调删除冗余末尾项", async () => {
+  const h = setup({ thinking: "high", model: nativeCodexModel() });
+  h.choices = ["xhigh"];
+  const messages = [system, user(1), { ...nativeReply(h, 2), providerThinkingLevel: "medium" }, user(3), nativeReply(h, 4), user(5)];
+  const native = deduplicatedNativeInput(messages, h.model, h.thinking);
+  assert.equal(native.base, "medium");
+  assert.deepEqual(updates(native), [[4, "high"]]);
+  const first = await h.request(messages, native);
+  assert.equal(first.reasoning.effort, "medium");
+  assert.deepEqual(updates(first), [[4, "high"], [first.input.length - 1, "xhigh"]]);
+  assert.equal(h.status, "🧠 xhigh · 基线 high · Jev");
+  const reply = h.events.get("message_end")({ message: nativeReply(h, 6) }, h.ctx).message;
+  assert.equal(reply.providerThinkingLevel, "xhigh");
+  messages.push(reply, toolResult(7));
+  const continued = await h.request(messages, deduplicatedNativeInput(messages, h.model, h.thinking));
+  assert.equal(h.calls, 1);
+  assert.deepEqual(continued.reasoning, first.reasoning);
+  assert.ok(isPrefix(first.input, continued.input));
+  assert.deepEqual(updates(continued), updates(first), "使用最后一个历史 update 而非顶层档位判断冗余");
+  assert.equal(h.events.get("message_end")({ message: nativeReply(h, 8) }, h.ctx).message.providerThinkingLevel, "xhigh");
+});
+
+test("Pi 1.6.1+ 仅使用同 provider、api、model 且有档位的助手回复判断历史档位", async () => {
+  const h = setup({ thinking: "high", model: nativeCodexModel() });
+  h.choices = ["xhigh", "xhigh"];
+  await h.request([system, user(1), nativeReply(h, 2), user(3)],
+    deduplicatedNativeInput([system, user(1), nativeReply(h, 2), user(3)], h.model, h.thinking));
+  const messages = [system, user(4), { ...nativeReply(h, 5), provider: "other" },
+    { ...nativeReply(h, 6), api: "openai-responses" }, { ...nativeReply(h, 7), model: "other" },
+    { ...nativeReply(h, 8), providerThinkingLevel: undefined }, user(9)];
+  const payload = await h.request(messages, deduplicatedNativeInput(messages, h.model, h.thinking));
+  assert.equal(payload.reasoning.effort, "xhigh");
+  assert.deepEqual(payload.input, toInput(messages));
+});
+
+test("Pi 1.6.1+ 决策与原生档位相同时，无末尾项的 payload 原样返回且不写回", async () => {
+  const h = setup({ thinking: "high", model: nativeCodexModel() });
+  h.choices = ["high"];
+  const messages = [system, user(1), nativeReply(h, 2), user(3)];
+  await h.events.get("context_with_system")({ type: "context_with_system", messages }, h.ctx);
+  const { base, input } = deduplicatedNativeInput(messages, h.model, h.thinking);
+  const payload = { model: h.model.id, reasoning: { effort: base }, input };
+  assert.equal(h.events.get("before_provider_request")({ payload }, h.ctx), undefined);
+  assert.equal(h.status, "🧠 high · Jev");
+  assert.equal(h.events.get("message_end")({ message: nativeReply(h, 4) }, h.ctx), undefined);
+});
+
+test("Codex 无 supportsMidConvoEffort 且无末尾项时仍使用旧插入路径", async () => {
+  const h = setup({ thinking: "high", model: { ...codexModel(), compat: {} } });
+  h.choices = ["xhigh"];
+  const payload = await h.request([system, user(1)], { base: "high" });
+  assert.equal(payload.reasoning.effort, "high");
+  assert.deepEqual(updates(payload), [[1, "xhigh"]]);
+  assert.equal(h.events.get("message_end")({ message: nativeReply(h, 2) }, h.ctx), undefined);
 });

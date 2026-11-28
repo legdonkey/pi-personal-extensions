@@ -6,8 +6,8 @@
 - 旧状态栏开关继续校验；只有新键缺失且两个旧键都为 false 时关闭 —— extensions/pi-personal-extensions.ts:103-122。
 - 会话 ID 取末 8 位；额度沿用 `usage`、ID 沿用 `session-id`，速度新增 `personal-token-speed`，均使用 setStatus，不调用 setFooter —— extensions/statusline.ts:13-24、38-45、113-117、133-141、250-278；tests/statusline.test.mjs「token 速度用最终 output 除以内容流时间，等待单列，工具续调逐次重算且不替换 footer」。
 - 速度只在助手 message_end 后显示：最终 usage.output / 首个 message_update 至 message_end 的本地单调时钟秒数，保留 1 位小数；等待是 turn_start 至首个内容块事件；没有字符计数或实时 token 计数 —— extensions/statusline.ts:250-278；tests/statusline.test.mjs:317-359。
-- text、thinking、toolcall 的 start/delta/end 都由 Pi 转发为 message_update，块开始事件不是精确首 token；durationMs 是请求总耗时，包含等待，不能直接作分母 —— Pi 1.5.0 安装包 `pi-agent-core/dist/agent-loop.js:284-325`、`pi-ai/dist/types.d.ts:398-406`、`pi-ai/dist/utils/event-stream.js:82-123`（位于 `/Users/yangguandao/.pi/agent/install/releases/1.5.0/node_modules/@earendil-works/`）。
-- Pi Usage.reasoning 是 output 的子集，output 已含提供方计入的隐藏推理；输出时间含流传输、扩展处理和尾部用量等待，不是纯正文或服务端解码速度，隐藏推理不发事件时无法还原真实过程 —— Pi 1.5.0 `pi-ai/dist/types.d.ts:285-296`；extensions/statusline.ts:348-353；README.md「token 速度口径」。
+- text、thinking、toolcall 的 start/delta/end 都由 Pi 转发为 message_update，块开始事件不是精确首 token；durationMs 是请求总耗时，包含等待，不能直接作分母 —— Pi 1.5.0 安装包 `pi-agent-core/dist/agent-loop.js:284-325`、`pi-ai/dist/types.d.ts:418-426`、`pi-ai/dist/utils/event-stream.js:82-123`（位于 `/Users/yangguandao/.pi/agent/install/releases/1.5.0/node_modules/@earendil-works/`）。
+- Pi Usage.reasoning 是 output 的子集，output 已含提供方计入的隐藏推理；输出时间含流传输、扩展处理和尾部用量等待，不是纯正文或服务端解码速度，隐藏推理不发事件时无法还原真实过程 —— Pi 1.5.0 `pi-ai/dist/types.d.ts:299-311`；extensions/statusline.ts:348-353；README.md「token 速度口径」。
 - 工具续调每次单算，不含工具执行时间；下一 turn_start 清空；失败、取消、deferred、无内容、无正 output 或无正时长不显示；模型/会话/树导航/关闭后清空，不恢复历史速度，所有 provider 均可统计 —— extensions/statusline.ts:214-297；tests/statusline.test.mjs:317-399。
 - 速度不额外请求模型、可从「独立功能开关」启停、无需第三方 footer；第三方 footer 是否显示取决于它是否渲染扩展状态 —— extensions/statusline.ts:250-278、348-353；README.md「token 速度口径」；Pi 1.5.0 `pi-coding-agent/examples/extensions/custom-footer.ts:1-7`。
 - 50.0 tok/s、等待 3.0 秒、输出 2.0 秒均为示例，不是线上 benchmark —— tests/statusline.test.mjs:317-359；两版 statusbar-16 明示「示例」。

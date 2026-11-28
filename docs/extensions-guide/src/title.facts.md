@@ -6,7 +6,7 @@
 
 - `/personal` 有 UI 就能用（TUI、RPC），没有 UI 时提示并返回 —— 入口:142-145
 - 全局配置是 agent 目录下的 `auto-session-name.json` —— 命名:38, 63
-- agent 目录默认 `~/.pi/agent`，`PI_CODING_AGENT_DIR` 可覆盖 —— node_modules/@earendil-works/pi-coding-agent/dist/config.js:437-438, 453-458；命名测试:22-24（测试用该变量切换目录）
+- agent 目录默认 `~/.pi/agent`，`PI_CODING_AGENT_DIR` 可覆盖 —— node_modules/@earendil-works/pi-coding-agent/dist/config.js:494-495, 517-523；命名测试:22-24（测试用该变量切换目录）
 - 会话状态键 `personal-auto-session-name` —— 命名:128
 
 ## 显示：状态栏会话标题（title-01 ～ 03，图 1）
@@ -99,16 +99,16 @@
 
 ## 代价（title-25 ～ 26，图 10）与命令（title-27，录屏 auto-name-status）
 
-- 对照：原位思考强度在用户提交时后台分类，发请求前最多再等 5 秒 —— extensions/inline-effort.ts:97, extensions/inline-effort.ts:928-937, extensions/inline-effort.ts:973-985；tests/inline-effort.test.mjs:1564-1628
+- 对照：原位思考强度在用户提交时后台分类，发请求前最多再等 5 秒 —— extensions/inline-effort.ts:97, extensions/inline-effort.ts:930-939, extensions/inline-effort.ts:979-991；tests/inline-effort.test.mjs:1564-1628
 - 命名请求在后台、最多 30 秒，用户不用等 —— 命名:298, 466-469
 
-- 命名和预览额外消耗模型额度，不计入 Pi 自带会话用量统计 —— README.md:56；命名:319-371（结果不写入会话用量），codex-b 核对 agent-session.js:3345-3378
+- 命名和预览额外消耗模型额度，不计入 Pi 自带会话用量统计 —— README.md:56；命名:319-371（结果不写入会话用量），codex-b 核对 agent-session.js:3560-3593
 - 发送的文本可能包含业务信息 —— README.md:55
 - model / thinking 会先取消进行中的请求 —— 命名:390；命名测试:664-671
 - 随机 sessionId —— 命名:336；命名测试:239
 - `cacheRetention: "none"` —— 命名:335
 - 不带工具 —— 命名:322-325；命名测试:234
-- 复用 Pi 解析的 apiKey、headers、env 和 API 端点 baseUrl —— 命名:315, 321, 328-330；命名测试:685-702；node_modules/@earendil-works/pi-ai types.d.ts:69
+- 复用 Pi 解析的 apiKey、headers、env 和 API 端点 baseUrl —— 命名:315, 321, 328-330；命名测试:685-702；node_modules/@earendil-works/pi-ai types.d.ts:60
 - 菜单项与内部参数：查看状态 status、选择命名模型 model、选择命名思考强度 thinking、预览建议标题 preview、暂停当前会话命名 off、恢复当前会话命名 on；另有入口统一提供的「禁用此功能并重载」 —— 入口:55-62, 162-165
 - 查看状态显示 on/off 状态、模型、实际思考强度，并指向菜单路径 —— 命名:475, 495-503
 - 失败提示「自动命名失败，已保留原名；可在 /personal → 自动会话命名 → 预览建议标题 中重试。」 —— 命名:300；模型不可用提示指向 /scoped-models 与「选择命名模型」 —— 命名:99

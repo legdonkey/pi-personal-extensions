@@ -85,7 +85,7 @@ export function saveEffortSettings(model: DecisionModel): void {
 type AgentMessage = ContextWithSystemEvent["messages"][number];
 type Anchor = { role: string; timestamp: number };
 type Decision = { timestamp: number; thinkingLevel: ModelThinkingLevel; classifier?: DecisionModel | null; fallbackFrom?: DecisionModel };
-type InputItem = { type?: string; role?: string };
+type InputItem = { type?: string; role?: string; reasoning?: { effort?: unknown } };
 type Payload = { model?: unknown; input?: InputItem[]; reasoning?: { effort?: unknown } };
 
 // 保留历史会话条目类型和状态栏键，确保旧分支决策仍可恢复。
@@ -638,6 +638,7 @@ function formatBenchmarkSummary(report: Awaited<ReturnType<typeof runEffortBench
 export default function (pi: ExtensionAPI) {
   // Codex 按上下文锚点注入；Claude 保留本次请求快照，供提供方内部重试复用。
   let anchors: Anchor[] | undefined;
+  let hasHistoricalEffort = false;
   const pendingRequests = new Set<AbortController>();
   type ClassificationJob = {
     prompt: string; selected: DecisionModel | null; controller: AbortController; activate: () => void;
@@ -868,6 +869,7 @@ export default function (pi: ExtensionAPI) {
     background = undefined;
     picker?.abort();
     anchors = undefined;
+    hasHistoricalEffort = false;
     // 流式期间切模型不应丢掉旧请求已发送的档位。
     if (event.type !== "model_select" || !claudeRequest?.effort) claudeRequest = undefined;
     if (event.type !== "model_select") codexRequest = undefined;
@@ -938,6 +940,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("context_with_system", async (event, ctx) => {
     anchors = undefined;
+    hasHistoricalEffort = false;
     claudeRequest = undefined;
     antigravityRequest = undefined;
     if (!active(ctx)) return;
@@ -952,6 +955,9 @@ export default function (pi: ExtensionAPI) {
     if (supportsClaudeEffort(ctx.model)) claudeRequest = { model: ctx.model! };
     const messages = event.messages;
     anchors = messages.filter(producesUserItem).map(({ role, timestamp }) => ({ role, timestamp }));
+    hasHistoricalEffort = messages.some((message) => message.role === "assistant"
+      && message.provider === ctx.model!.provider && message.api === ctx.model!.api
+      && message.model === ctx.model!.id && message.providerThinkingLevel !== undefined);
 
     const recorded = decisions(ctx);
     const classified = new Set(recorded.map(({ timestamp }) => timestamp));
@@ -1016,6 +1022,7 @@ export default function (pi: ExtensionAPI) {
     } catch (error) {
       if (generation !== started) return;
       anchors = undefined;
+      hasHistoricalEffort = false;
       claudeRequest = undefined;
       antigravityRequest = undefined;
       if (signal?.aborted || isStaleContextError(error) || (error instanceof Error && error.name === "AbortError")) return;
@@ -1053,7 +1060,9 @@ export default function (pi: ExtensionAPI) {
     // shortcut: Pi 的缓存预热在 Codex 上以 max_output_tokens 下限 16 回放且无请求 ID；跳过它，不消耗本轮快照，待 Pi 提供关联 ID 后改用 ID。
     if ((event.payload as { max_output_tokens?: unknown } | undefined)?.max_output_tokens === 16) return undefined;
     const snapshot = anchors;
+    const historicalEffort = hasHistoricalEffort;
     anchors = undefined;
+    hasHistoricalEffort = false;
     if (!snapshot || !active(ctx)) return undefined;
     const body = event.payload as Payload;
     const base = body.reasoning?.effort;
@@ -1061,21 +1070,35 @@ export default function (pi: ExtensionAPI) {
     const recorded = decisions(ctx);
     const classifiedBy = recorded.length ? classifierLabel(recorded.at(-1)?.classifier, recorded.at(-1)?.fallbackFrom) : "未分类";
     codexRequest = undefined;
-    // Pi 1.6.0 起（compat.supportsMidConvoEffort）顶层 effort 固定，实际档位由 Pi 在 input 末尾追加的 configuration_update 表达，
-    // 历史档位按各条助手回复的 providerThinkingLevel 重放。此时只替换末尾这一项，并在 message_end 写回实际档位；
-    // 另行插入的 update 会被这个末尾项覆盖。
-    const tail = body.input.at(-1) as { type?: string; reasoning?: { effort?: unknown } } | undefined;
-    if (tail?.type === "configuration_update" && typeof tail.reasoning?.effort === "string") {
-      const native = tail.reasoning.effort;
+    // Pi 1.6.0 的顶层 effort 固定，历史和本轮档位均使用 configuration_update。
+    // Pi 1.6.1 起首个档位放在顶层，后续档位去重，末尾可能没有 update。
+    // 按 Pi 的形态改写，并在 message_end 写回实际档位，保持下一轮历史前缀稳定。
+    const last = body.input.at(-1);
+    const tail = last?.type === "configuration_update" ? last : undefined;
+    const model = ctx.model!;
+    if ((model.api === CODEX_API && model.compat && "supportsMidConvoEffort" in model.compat
+      && model.compat.supportsMidConvoEffort === true) || tail) {
+      let prior = base;
+      for (const item of tail ? body.input.slice(0, -1) : body.input) {
+        if (item.type === "configuration_update" && typeof item.reasoning?.effort === "string") prior = item.reasoning.effort;
+      }
+      const native = tail ? tail.reasoning?.effort : prior;
+      if (typeof native !== "string") return undefined;
       const decision = recorded.at(-1);
       // 决策读取时已按 medium 取下限；映射后的值原样使用，模型不支持该档位（映射为 null）时不改写。
-      const effort = decision && apiEffort(ctx.model!, decision.thinkingLevel);
+      const effort = decision && apiEffort(model, decision.thinkingLevel);
       const adjusted = typeof effort === "string" && effort !== native && CLASSIFIED_LEVELS.some((level) => level === effort);
-      cacheRequest = { model: ctx.model!, adjusted, startedAt: Date.now() };
+      cacheRequest = { model, adjusted, startedAt: Date.now() };
       showStatus(ctx, `${adjusted ? `🧠 ${effort} · 基线 ${native}` : `🧠 ${native}`} · ${classifiedBy}`);
       if (!adjusted) return undefined;
-      codexRequest = { model: ctx.model!, effort };
-      return { ...body, input: [...body.input.slice(0, -1), { ...tail, reasoning: { ...tail.reasoning, effort } }] };
+      codexRequest = { model, effort };
+      if (tail) {
+        const input = body.input.slice(0, -1);
+        if (effort !== prior) input.push({ ...tail, reasoning: { ...tail.reasoning, effort } });
+        return { ...body, input };
+      }
+      if (!historicalEffort) return { ...body, reasoning: { ...body.reasoning, effort } };
+      return { ...body, input: [...body.input, { type: "configuration_update", reasoning: { effort } }] };
     }
     if (body.input.filter(({ role }) => role === "user").length !== snapshot.length) {
       showStatus(ctx, `🧠 ${base} · 未调整 · ${classifiedBy}`);
@@ -1134,7 +1157,7 @@ export default function (pi: ExtensionAPI) {
       }
     }
     const codex = codexRequest;
-    if (codex && message.role === "assistant" && message.api === CODEX_API
+    if (codex && message.role === "assistant" && message.api === codex.model.api
       && message.provider === codex.model.provider && message.model === codex.model.id) {
       codexRequest = undefined;
       // Pi 按此字段重放历史 configuration_update，必须保存实际发送的档位而非会话基线。

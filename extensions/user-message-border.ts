@@ -17,7 +17,7 @@ export default function (pi: ExtensionAPI) {
     const originalRender = prototype.render;
     let active = true;
 
-    function render(this: UserMessageComponent, width: number): string[] {
+    function render(this: UserMessageComponent, width: number): ReturnType<typeof originalRender> {
       if (!active || width < 8) return originalRender.call(this, width);
       // 复用原生正文排版和链接转换，上下空白行改作边框以压缩高度。
       const lines = originalRender.call(this, width - 2);

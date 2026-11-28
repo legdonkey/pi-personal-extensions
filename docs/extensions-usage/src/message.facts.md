@@ -15,7 +15,7 @@
 ## 文件路径可点击
 
 - 回复里的本地文件路径变成链接，点击由编辑器打开 —— clickable-paths.ts:1-7, 72-77
-- 点击方式取决于终端（链接由终端的超链接能力处理） —— pi-tui/dist/components/markdown.js:539-545
+- 点击方式取决于终端（链接由终端的超链接能力处理） —— pi-tui/dist/components/markdown.js:659-665
 - 「多数终端要按住修饰键再点击，macOS 常是 Cmd 键，其他系统常是 Ctrl 键；有的终端直接点击」：终端自身的行为，不在本包源码里，正文用「多数」「常是」「以终端设置为准」限定，未逐个终端核实
 - 带行号列号时跳到对应行列（vscode 系列 URL 带 `:行:列`）；例子 `src/app.ts:12:5` 放在列表和图里 —— clickable-paths.ts:72-77, 125-131
 - 只有真实存在的文件会变链接；文件夹不算 —— clickable-paths.ts:95-97, 107-122
@@ -31,17 +31,17 @@
 - 裸路径（没加反引号）要带扩展名才识别 —— clickable-paths.ts:162-167
 - 关闭裸路径识别：二级菜单「不识别裸路径」；恢复选「识别裸路径」 —— pi-personal-extensions.ts:77-78；clickable-paths.ts:277-282
 - 三个反引号或三个波浪线包起来的代码块里不变链接 —— clickable-paths.ts:204-224
-- 已经写成链接的文字保持原样（仍按原链接显示） —— clickable-paths.ts:160, 187-191；pi-tui/dist/components/markdown.js:539
+- 已经写成链接的文字保持原样（仍按原链接显示） —— clickable-paths.ts:160, 187-191；pi-tui/dist/components/markdown.js:659
 - 思考内容里不变 —— clickable-paths.ts:246
 - 回复输出中不改，输出完再变链接 —— clickable-paths.ts:244-245
 - 查看设置：二级菜单「查看路径链接设置」，显示「状态」「编辑器」「裸路径」「工作目录」四行，最后一行提示在 `/personal` → 文件路径可点击 里设置 —— pi-personal-extensions.ts:71；clickable-paths.ts:284-296
 - 暂停：二级菜单「暂停路径链接」，下一条消息生效；恢复选「开启路径链接」 —— pi-personal-extensions.ts:72-73；clickable-paths.ts:258-264
 - 设置保存在 agent 目录下的 `clickable-paths.json`（默认 `~/.pi/agent/`） —— clickable-paths.ts:235；README.md:164-177
-- Pi 没有启用终端超链接时，链接文字后面用括号显示链接地址 —— pi-tui/dist/components/markdown.js:542-557
-- 是否启用终端超链接的优先级：Pi 设置 `terminal.hyperlinks`（true/false）> 环境变量 `PI_HYPERLINKS`（1/0）> 自动检测 —— pi-coding-agent/dist/core/settings-manager.js:889-895；pi-coding-agent/dist/modes/interactive/interactive-mode.js:356；pi-tui/dist/terminal-image.js:92-94, 106, 109-116；pi-coding-agent/docs/terminal-setup.md:207-215
-- `terminal.hyperlinks` 写在 agent 目录或项目 `.pi/` 下的 `settings.json` —— pi-coding-agent/dist/core/settings-manager.js:99-100；pi-coding-agent/dist/config.js:435；pi-coding-agent/docs/settings.md:107
-- 自动检测时启用超链接的终端：iTerm2、kitty、Ghostty、WezTerm、Warp、Windows Terminal、Alacritty、VS Code 和 Zed 的终端；其他终端（含未识别的终端）不启用 —— pi-tui/dist/terminal-image.js:36-89
-- 自动检测时，在 tmux 里只有 tmux 转发超链接才启用（设置或环境变量会覆盖这一检测） —— pi-tui/dist/terminal-image.js:20-30, 45-47, 92-94
+- Pi 没有启用终端超链接时，链接文字后面用括号显示链接地址 —— pi-tui/dist/components/markdown.js:662-677
+- 是否启用终端超链接的优先级：Pi 设置 `terminal.hyperlinks`（true/false）> 环境变量 `PI_HYPERLINKS`（1/0）> 自动检测 —— pi-coding-agent/dist/core/settings-manager.js:932-938；pi-coding-agent/dist/modes/interactive/interactive-mode.js:439；pi-tui/dist/terminal-image.js:110-112, 124, 127-134；pi-coding-agent/docs/terminal-setup.md:210-218
+- `terminal.hyperlinks` 写在 agent 目录或项目 `.pi/` 下的 `settings.json` —— pi-coding-agent/dist/core/settings-manager.js:123-124；pi-coding-agent/dist/config.js:492；pi-coding-agent/docs/settings.md:113
+- 自动检测时启用超链接的终端：iTerm2、kitty、Ghostty、WezTerm、Warp、Windows Terminal、Alacritty、VS Code 和 Zed 的终端，Pi 1.7.0 起还有 herdr、Rex，以及设置了 `ORCA_IMAGE_PROTOCOL=kitty` 的 Orca；其他终端（含未识别的终端）不启用 —— pi-tui/dist/terminal-image.js:37-107
+- 自动检测时，在 tmux 里只有 tmux 转发超链接才启用（设置或环境变量会覆盖这一检测） —— pi-tui/dist/terminal-image.js:21-31, 46-48, 110-112
 - 录屏 clickable-paths-status 画面（已按新版录屏核对）：`/personal` → 文件路径可点击 →「查看路径链接设置」，输出「状态：开启」「编辑器：vscode」「裸路径：识别」「工作目录」四行，最后一行「设置：/personal → 文件路径可点击，可选择开关、打开方式和裸路径识别。」；本轮在临时 agent 目录重录，只加载本仓库与 pi-statusline，不发送模型消息；底部标题合入状态栏，无 ponytail 字样 —— docs/extensions-usage/media/clickable-paths-status.png；docs/extensions-usage/tapes/clickable-paths-status.tape；clickable-paths.ts:284-296
 
 - 「点了没反应」检查清单（不朗读）：确认修饰键（终端行为，未核实）；「查看路径链接设置」看「编辑器」是否已安装；「打开方式：file」交给系统默认程序；菜单项只改配置、不刷新已显示的消息，要让 Pi 重新输出路径后点新链接测试 —— clickable-paths.ts:20, 59-62, 68-70, 232, 266-275, 284-296（editor 分支只改 config 并保存、提示，不触发重渲染）。只写检查动作，不断言「编辑器没装时点击没反应」

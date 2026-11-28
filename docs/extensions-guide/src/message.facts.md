@@ -8,7 +8,7 @@
 
 - 功能 label：「文件路径可点击」（clickable-paths）、「用户消息橙色线框」（user-message-border） —— pi-personal-extensions.ts:30-31, 36-37
 - 路径改写在 Markdown 渲染前进行，只影响显示，会话记录和发给模型的内容不变 —— clickable-paths.ts:9-10, 242
-- 用户消息、助手消息、思考块都把 transformer 传给 Markdown 组件 —— pi-coding-agent/dist/modes/interactive/components/user-message.js:37；assistant-message.js:86, 118；pi-coding-agent/dist/core/extensions/types.d.ts:1124
+- 用户消息、助手消息、思考块都把 transformer 传给 Markdown 组件（Pi 1.7.0 起 `messageType` 还有 custom、summary、changelog，并附带可选的 messageId、timestamp；transformer 默认只作用于前三种） —— pi-coding-agent/dist/modes/interactive/components/user-message.js:42；assistant-message.js:116, 148；pi-coding-agent/dist/core/extensions/types.d.ts:1196-1210
 - 用户消息默认参与改写（`userMessages` 默认 true） —— clickable-paths.ts:37, 247
 - 线框包装用户消息组件的 render，作用在渲染输出上 —— user-message-border.ts:16-17, 20-23, 43
 
@@ -26,8 +26,8 @@
 - 路径按 `/` 分段做 encodeURIComponent —— clickable-paths.ts:65-66
 - file 选项生成 `file://<路径>`，交给系统默认程序打开，不带行号 —— clickable-paths.ts:59-62, 68-70
 - 改写成 Markdown 链接，行内代码的链接文本保留反引号 —— clickable-paths.ts:143, 193-196
-- 终端支持超链接时 Pi 输出 OSC 8，屏幕只显示链接文字；不支持时显示链接文字和括号里的 URL —— pi-tui/dist/components/markdown.js:539-558；clickable-paths.ts:4-7
-- 屏幕上行内代码不显示反引号，渲染成行内代码样式（图中第 5 步去掉反引号） —— pi-tui/dist/components/markdown.js:536-545
+- 终端支持超链接时 Pi 输出 OSC 8，屏幕只显示链接文字；不支持时显示链接文字和括号里的 URL —— pi-tui/dist/components/markdown.js:659-678；clickable-paths.ts:4-7
+- 屏幕上行内代码不显示反引号，渲染成行内代码样式（图中第 5 步去掉反引号） —— pi-tui/dist/components/markdown.js:656-665
 - 带行号的路径找不到文件时，把整串当文件名再试一次，链接不带行号 —— clickable-paths.ts:134-148
 - 候选整体含 `://` 时不解析（图中示例是行内代码 `https://example.com/app.ts`）；裸路径扫描仍可能改写 URL 中的文件名片段 —— clickable-paths.ts:113, 167-172
 - 只有 `FENCE_RE` 匹配的反引号/波浪线围栏内不改写；四空格缩进代码块不匹配，照常改写 —— clickable-paths.ts:204-224（Codex 内存复现）
@@ -40,7 +40,7 @@
 - clickable-paths 的处理函数只登记进 `/personal` 的命令表，不注册成斜杠命令 —— pi-personal-extensions.ts:130-134；clickable-paths.ts:252
 - 编辑器选项：vscode / vscode-insiders / cursor / windsurf / file —— clickable-paths.ts:20, 232
 - 设置入口只有 `/personal` → 文件路径可点击；用户消息橙色线框在 actions 表里没有设置项，只有启用 / 禁用 —— pi-personal-extensions.ts:29-40, 54-85, 162-169
-- 配置文件在 agent 目录下：`path.join(getAgentDir(), "clickable-paths.json")`，默认 `~/.pi/agent/`，跟随 `PI_CODING_AGENT_DIR` —— clickable-paths.ts:16, 235；pi-coding-agent/dist/config.js:453-458；README.md:164-177
+- 配置文件在 agent 目录下：`path.join(getAgentDir(), "clickable-paths.json")`，默认 `~/.pi/agent/`，跟随 `PI_CODING_AGENT_DIR` —— clickable-paths.ts:16, 235；pi-coding-agent/dist/config.js:517-523；README.md:164-177
 - 演示：presets 和工作目录、主目录均为示例；演示假定文件存在，不模拟冒号文件名回退；绝对路径原样保留 `..`，`~/` 和相对路径规范化 —— clickable-paths.ts:117, 120（path.join / path.resolve 规范化，绝对路径不处理）
 
 ## 用户消息橙色线框

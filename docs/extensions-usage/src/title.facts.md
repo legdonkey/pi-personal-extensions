@@ -38,7 +38,7 @@
 - 按 ↑ ↓ 移动、按 Esc 键关闭列表不保存（键帽图、图注） —— 命名:408；录屏画面
 - 默认命名模型 `gpt-5.6-luna`；只用来起名，对所有会话生效，不影响主对话（列表） —— 命名:42, 49, 38, 61-77；命名测试:233, 521-552；README.md:52, 54
 - 「选择命名思考强度」选命名用的思考强度；默认跟随 Pi 对这个模型的设置，没设置时用 low（列表） —— 命名:426-439；命名:116-122；命名测试:583
-- 实际强度受命名模型支持范围限制，不支持思考的模型用 off（列表） —— 命名:125；node_modules/@earendil-works/pi-ai/dist/models.js:693-699
+- 实际强度受命名模型支持范围限制，不支持思考的模型用 off（列表） —— 命名:125；node_modules/@earendil-works/pi-ai/dist/models.js:729-735
 - 换成另一个命名模型后，命名用的思考强度恢复默认值（列表） —— 命名:411-422；命名测试:606-627
 - 录屏画面（/personal → 自动会话命名 → 选择命名模型 → ↓↓↑ → Esc）：列表为录制者的 scoped models，当前 openai-codex/gpt-6.1-terra，列表七个模型（示例环境，非默认值） —— docs/extensions-usage/tapes/auto-name-model.tape；命名:403-407（标题格式「命名模型（全局） · 当前：…」）
 
@@ -64,9 +64,9 @@
 - 「自动会话命名」默认开启，可在 `/personal` 里开启 —— README.md:32；入口:18-19
 - 「查看状态」显示暂停时，选「恢复当前会话命名」 —— 命名:478-488, 501
 - 命名模型不可用时的提示指向 `/scoped-models` 和「选择命名模型」 —— 命名:97-100
-- 认证用 `/login`，模型范围用 `/scoped-models` —— Pi 文档 slash-commands.md:14-15；node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:4818, 4838
-- `/scoped-models` 里 Enter 切换只影响当前会话，Esc 只关闭，默认 Ctrl+S 才保存 —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/scoped-models-selector.js:250-256, 295-299, 314-316
-- 全选所有模型时 Pi 把范围存为空列表，「自动会话命名」把空列表当作没有可用模型（列表） —— interactive-mode.js:4437, 4471；命名:82-87
+- 认证用 `/login`，模型范围用 `/scoped-models` —— Pi 文档 slash-commands.md:14-15；node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:5090, 5110
+- `/scoped-models` 里 Enter 切换只影响当前会话，Esc 只关闭，默认 Ctrl+S 才保存 —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/scoped-models-selector.js:261-267, 306-310, 325-327
+- 全选所有模型时 Pi 把范围存为空列表，「自动会话命名」把空列表当作没有可用模型（列表） —— interactive-mode.js:4696, 4730；命名:82-87
 - 都正常时选「预览建议标题」试一次 —— 命名:300（失败提示指向该菜单项）
 - 其他不起名的情况（图注）：上一轮回复出错或被中断 —— 命名:278-285；命名测试:500
 - 30 秒内没有合格结果时保留原会话名并提示一次（连续失败只提示一次） —— 命名:298, 341-347, 372-377；命名测试:423-449, 478

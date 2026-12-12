@@ -4,10 +4,10 @@
 - 菜单路径与设置项 label（自动会话命名 6 项、原位思考强度 4 项：状态查看、模型选择、可用性测试、运行判档测评、文件路径可点击 10 项、状态栏：额度、会话 ID 与配色「选择 pi-statusline 自定义配色」「查看 token 速度口径」「独立功能开关」）—— extensions/pi-personal-extensions.ts:54-86
 - 设置项只在功能已加载时出现；未加载只有「启用此功能并重载」—— extensions/pi-personal-extensions.ts:163-169
 - /personal switches 或一级菜单「批量功能开关」—— extensions/pi-personal-extensions.ts:152-158、194
-- /reload、/name 是 Pi 自带命令，不受影响 —— README.md:19；node_modules/@earendil-works/pi-coding-agent/docs/slash-commands.md:25、49
+- /reload、/name 是 Pi 自带命令，不受影响 —— README.md:19；node_modules/@earendil-works/pi-coding-agent/docs/slash-commands.md:25、50
 - 排查表「怎么做」列改为菜单项：恢复当前会话命名、预览建议标题、查看路径链接设置、打开方式：编辑器名 / file —— extensions/pi-personal-extensions.ts:54-81
 - /name 手动改名后自动命名暂停 —— extensions/auto-session-name.ts:267-272；node_modules/@earendil-works/pi-coding-agent/docs/slash-commands.md:25
-- /reload、/name 为 Pi 自带命令 —— README.md:19；node_modules/@earendil-works/pi-coding-agent/docs/slash-commands.md:25、49
+- /reload、/name 为 Pi 自带命令 —— README.md:19；node_modules/@earendil-works/pi-coding-agent/docs/slash-commands.md:25、50
 - 六个配置文件都在 getAgentDir()：默认 ~/.pi/agent/，PI_CODING_AGENT_DIR 可改 —— extensions/pi-personal-extensions.ts:127；extensions/auto-session-name.ts:62-63；extensions/inline-effort.ts:72；extensions/clickable-paths.ts:235；extensions/statusline.ts:939；README.md:164-177
 - 六个文件的内容 —— README.md:168-175
 - 用 /personal 菜单修改全局设置后自动保存 —— extensions/pi-personal-extensions.ts:242-248；extensions/auto-session-name.ts:61-76；extensions/inline-effort.ts:70-82；extensions/clickable-paths.ts:48-55；extensions/statusline.ts:954-959
@@ -18,19 +18,19 @@
 - 额度只支持 openai-codex、zai-coding-cn、kimi-coding 和 antigravity；其他服务商不显示额度，但可显示 token 速度 —— extensions/statusline.ts:20-24、133-141、250-278
 - （本章已不写刷新节奏，见 statusbar 章）额度每 5 分钟刷新，每轮结束后也刷新（30 秒冷却）—— extensions/statusline.ts:17-18、143-165、205-248、280-283
 - 前三个服务商查询失败保留缓存，Antigravity 隐藏旧值 —— extensions/statusline.ts:156-160、188-193
-- 🧠 段条件：GPT-6 Codex、Anthropic 协议分支的四个指定 Claude 模型或 Antigravity 分支的两个指定 Claude 模型，对应 provider、接口和模型能力符合要求，thinking 不为 off；完整模型 ID 和 compat 条件见第 1、5 章 —— extensions/inline-effort.ts:94、123-136、851-856；README.md:61-68
-- 🧠 段在会话开始、切换模型时清除，下一次请求时显示 —— extensions/inline-effort.ts:857-882、668-684、1033-1132
-- 分类器不可用时提示，这条消息沿用当前强度；需要 OpenRouter 认证 —— extensions/inline-effort.ts:972-1021；README.md:61、124
+- 🧠 段条件：GPT-6 Codex、Anthropic 协议分支的四个指定 Claude 模型或 Antigravity 分支的两个指定 Claude 模型，对应 provider、接口和模型能力符合要求，thinking 不为 off；完整模型 ID 和 compat 条件见第 1、5 章 —— extensions/inline-effort.ts:94、123-136、867-872；README.md:61-68
+- 🧠 段在会话开始、切换模型时清除，下一次请求时显示 —— extensions/inline-effort.ts:873-898、684-700、1049-1148
+- 分类器不可用时提示，这条消息沿用当前强度；需要 OpenRouter 认证 —— extensions/inline-effort.ts:988-1037；README.md:61、124
 - 只有真实存在的文件变成链接 —— extensions/clickable-paths.ts:85-105
 - 多行代码块（``` 或 ~~~ 围栏）里的路径不转换 —— extensions/clickable-paths.ts:205-226
 - 回复还在输出时不转换，输出完才转换 —— extensions/clickable-paths.ts:245
 - 在别的会话启停功能后，本会话需 /reload —— README.md:32
 - 当前会话通过 /personal 菜单修改路径链接设置：更新当前实例的配置并尝试保存到 clickable-paths.json，之后渲染的消息生效；其他会话修改或手改 clickable-paths.json，本会话要 /reload（配置只在加载时读一次）—— extensions/clickable-paths.ts:235-236、243-249、258-280
 - 需要 /reload 的情况：别的会话启停功能（README.md:32）；别的会话改路径链接设置或手改 clickable-paths.json（clickable-paths.ts:235-236）；手改 personal-extensions.json（pi-personal-extensions.ts:127-128，加载时读取）；刚装好扩展时已打开的会话、改过扩展代码（README.md:19）
-- 不用重载：启停功能后当前会话自动重载（pi-personal-extensions.ts:256）；应用配色后自动重载（statusline.ts:431-440）；换分类器后下一条未分类消息生效（inline-effort.ts:810、884）；换命名模型后每次起名都重新读配置（auto-session-name.ts:300）
+- 不用重载：启停功能后当前会话自动重载（pi-personal-extensions.ts:256）；应用配色后自动重载（statusline.ts:431-440）；换分类器后下一条未分类消息生效（inline-effort.ts:826、900）；换命名模型后每次起名都重新读配置（auto-session-name.ts:300）
 - /reload 是 Pi 自带命令，重新加载扩展 —— README.md:19
-- 自动重载（/personal 启停、应用配色）在 Pi 回复或压缩时会被拒绝，结束后再操作或手动 /reload —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:5564-5571（回复或压缩中拒绝 /reload）
-- 「手改过配置文件要 /reload」朗读句为概括；严格说需要重载的是 personal-extensions.json、clickable-paths.json（加载时读取），auto-session-name.json、inline-effort.json 每次使用时重新读取（auto-session-name.ts:300；inline-effort.ts:884）。排查图左栏列的是精确文件名
+- 自动重载（/personal 启停、应用配色）在 Pi 回复或压缩时会被拒绝，结束后再操作或手动 /reload —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:5625-5632（回复或压缩中拒绝 /reload）
+- 「手改过配置文件要 /reload」朗读句为概括；严格说需要重载的是 personal-extensions.json、clickable-paths.json（加载时读取），auto-session-name.json、inline-effort.json 每次使用时重新读取（auto-session-name.ts:300；inline-effort.ts:900）。排查图左栏列的是精确文件名
 - 更新扩展：仓库根目录 git pull，然后 /reload —— README.md:19（修改代码后在 Pi 中执行 /reload）；依赖有变化时先 npm install —— README.md:14（推断：依赖变化需要重新安装，未实测）
 - 链接点了没反应：用 /personal → 文件路径可点击 → 打开方式：<vscode|vscode-insiders|cursor|windsurf|file> 换打开方式；file 交给系统默认程序、不跳到行 —— extensions/clickable-paths.ts:61-69、232、266-275；终端需支持点击打开链接 —— extensions/clickable-paths.ts:2-6（输出终端超链接）；换 editor 后要让 Pi 重新输出一个文件路径，在新消息里测试，旧消息里的链接不会更新（Codex 终审）
 - 排查表六行；「路径没变成链接」查文件存在和代码块 —— clickable-paths.ts:85-105、205-226

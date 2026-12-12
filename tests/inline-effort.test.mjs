@@ -1061,11 +1061,12 @@ function claudeModel(id = "claude-opus-5-5") {
 }
 
 // 使用真实 Pi 序列化器，在 onPayload 截止，绝不向提供方发出请求。
-async function serializeClaude(h, messages) {
+const serializeClaude = (h, messages) => serializeRequest(h, messages, streamClaude, "local-test-credential");
+async function serializeRequest(h, messages, stream, apiKey) {
   await h.events.get("context_with_system")({ messages }, h.ctx);
   let payload;
-  const result = await streamClaude(h.model, { messages }, {
-    apiKey: "local-test-credential", reasoning: h.thinking,
+  const result = await stream(h.model, { messages }, {
+    apiKey, reasoning: h.thinking,
     onPayload(body) {
       payload = h.events.get("before_provider_request")({ payload: body }, h.ctx) ?? body;
       throw new Error("serialization-only");
@@ -1692,8 +1693,8 @@ test("Fable 5.2 使用 Pi 1.5.2 目录快照与真实序列化器，保留两轮
   assert.equal(antigravity.calls, 0, "Antigravity 不加 Fable");
 });
 
-test("三个 Claude 模型与四个 GPT 模型各用按模型规则，其他 GPT-6 和 Opus 5 保留通用规则", async () => {
-  const ids = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol"];
+test("三个 Claude 模型与五个 GPT 模型各用按模型规则，其他 GPT-6 和 Opus 5 保留通用规则", async () => {
+  const ids = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"];
   assert.deepEqual(Object.keys(MODEL_RULES).sort(), [...ids].sort());
   const questions = [];
   for (const id of ids) {
@@ -1718,7 +1719,7 @@ test("三个 Claude 模型与四个 GPT 模型各用按模型规则，其他 GPT
   // 默认档字段统一为 defaultEffort：Claude 取 Claude Code 默认，GPT 取 Codex 内置目录默认。
   assert.deepEqual(Object.fromEntries(ids.map((id) => [id, MODEL_RULES[id].defaultEffort])), {
     "claude-opus-5-5": "medium", "claude-sonnet-5-5": "medium", "claude-fable-5-2": "medium",
-    "gpt-6-astra": "low", "gpt-6.1-sol": "low", "gpt-6.2-astra": "low", "gpt-6.2-sol": "low",
+    "gpt-6-astra": "low", "gpt-6.1-sol": "low", "gpt-6.2-astra": "low", "gpt-6.2-sol": "low", "gpt-6.3-astra": "low",
   });
   assert.ok(ids.every((id) => !Object.hasOwn(MODEL_RULES[id], "claudeCodeDefault")));
   // 共用原则不再写死 Claude Code，对所有按模型规则生效。
@@ -1736,7 +1737,7 @@ test("三个 Claude 模型与四个 GPT 模型各用按模型规则，其他 GPT
   const genericQuestion = generic.inputs[0].questions.thinking;
   assert.match(genericQuestion.instructions, /按推理结构而非工作领域选档/);
   assert.equal(generic.inputs[0].state.currentEffort, undefined, "通用规则不继承上一轮档位");
-  for (const model of [codexModel("gpt-6.1-terra"), codexModel("gpt-6-luna"), codexModel("gpt-6.2-sol-preview"), codexModel("gpt-6.2-astra-preview"), claudeModel("claude-opus-5")]) {
+  for (const model of [codexModel("gpt-6.1-terra"), codexModel("gpt-6-luna"), codexModel("gpt-6.2-sol-preview"), codexModel("gpt-6.2-astra-preview"), codexModel("gpt-6.3-astra-preview"), claudeModel("claude-opus-5")]) {
     const h = setup({ model });
     await h.request([user(1)]);
     assert.deepEqual(h.inputs[0].questions.thinking, genericQuestion, model.id);
@@ -2333,4 +2334,33 @@ test("Codex 无 supportsMidConvoEffort 且无末尾项时仍使用旧插入路�
   assert.equal(payload.reasoning.effort, "high");
   assert.deepEqual(updates(payload), [[1, "xhigh"]]);
   assert.equal(h.events.get("message_end")({ message: nativeReply(h, 2) }, h.ctx), undefined);
+});
+
+test("GPT-6.3 Astra 用 Pi 真实序列化器重放历史，保留前缀并执行 medium 下限", async () => {
+  const { streamSimple } = await import("@earendil-works/pi-ai/api/openai-codex-responses");
+  const catalog = JSON.parse(readFileSync(new URL("../node_modules/@earendil-works/pi-ai/dist/providers/data/openai-codex.json", import.meta.url), "utf8"));
+  const model = catalog["openai-codex-responses"]["chat:gpt-6.3-astra"];
+  assert.equal(model.compat.supportsMidConvoEffort, true);
+  const h = setup({ model, thinking: "high" });
+  h.choices = ["xhigh", "xhigh", "low"];
+  // Pi 在 onPayload 前读取账号标识，测试仅提供本地占位数据。
+  const claims = Buffer.from(JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: "test" } })).toString("base64url");
+  const messages = [system, user(1)];
+  const send = () => serializeRequest(h, messages, streamSimple, `test.${claims}.test`);
+  const first = await send();
+  assert.equal(first.payload.reasoning.effort, "xhigh");
+  assert.equal(first.reply.providerThinkingLevel, "xhigh");
+  assert.deepEqual(updates(first.payload), []);
+  messages.push(first.reply, user(3));
+  const second = await send();
+  assert.equal(h.inputs[1].state.currentEffort, "xhigh");
+  assert.deepEqual(second.payload.reasoning, first.payload.reasoning);
+  assert.ok(isPrefix(first.payload.input, second.payload.input));
+  assert.deepEqual(updates(second.payload), []);
+  messages.push(second.reply, user(5));
+  const third = await send();
+  assert.deepEqual(third.payload.reasoning, first.payload.reasoning);
+  assert.ok(isPrefix(second.payload.input, third.payload.input));
+  assert.deepEqual(updates(third.payload), [[third.payload.input.length - 1, "medium"]]);
+  assert.equal(third.reply.providerThinkingLevel, "medium");
 });

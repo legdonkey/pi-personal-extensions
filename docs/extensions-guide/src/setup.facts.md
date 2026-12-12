@@ -18,10 +18,10 @@
 - 会话关闭时停用本层；当前 render 仍是本层时才恢复原方法 —— extensions/user-message-border.ts:44-48、51-54
 - 宽度小于 8 或行结构检查失败时返回原始渲染；原始 render 抛错没有兜底 —— extensions/user-message-border.ts:21-31
 - 边框测试导入 node_modules 里真实的 UserMessageComponent —— tests/user-message-border.test.mjs:4-10、33-34
-- 升级 Pi 后应验证用户消息边框兼容性 —— README.md:216
+- 升级 Pi 后应验证用户消息边框兼容性 —— README.md:218
 - 「把开发依赖升到同一版本再跑 check、再发消息确认」是讲解给出的操作顺序，依据是测试使用 devDependencies 中的 Pi —— package.json:30-33；tests/user-message-border.test.mjs:4-10
 - 「没有边框时先查 Pi 是否改了消息行结构」：依据回退条件 —— extensions/user-message-border.ts:25-31
-- 开发循环「改代码 → npm run check → /reload」：/reload 来自 README.md:19，check 来自 README.md:216（「运行 npm run check 检查类型并执行全部测试」）；三步的顺序是讲解的组织方式
+- 开发循环「改代码 → npm run check → /reload」：/reload 来自 README.md:19，check 来自 README.md:218（「运行 npm run check 检查类型并执行全部测试」）；三步的顺序是讲解的组织方式
 - 「边框测试加载真实 Pi 组件，新版 Pi 改了这个组件时测试可能先报错」—— tests/user-message-border.test.mjs:4-10、33-64（测试直接调用真实组件的 render）
 - 分类器设置文件改名为 inline-effort.json；新文件 ENOENT 时才读旧 jev-inline-effort.json；旧文件不删不改，保存只写新文件 —— extensions/inline-effort.ts:45-59、70-72；scratchpad/restructure-report.md 第 3 节
 

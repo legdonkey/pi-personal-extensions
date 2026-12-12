@@ -230,7 +230,7 @@ function classificationFailure(error: unknown): string {
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
-export type SupportedModel = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-fable-5-2' | 'gpt-6-astra' | 'gpt-6.1-sol' | 'gpt-6.2-astra' | 'gpt-6.2-sol'
+export type SupportedModel = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-fable-5-2' | 'gpt-6-astra' | 'gpt-6.1-sol' | 'gpt-6.2-astra' | 'gpt-6.2-sol' | 'gpt-6.3-astra'
 
 export type ModelRules = {
   /** 显示名 */
@@ -383,6 +383,22 @@ export const MODEL_RULES: Record<SupportedModel, ModelRules> = {
       high: '需要跨模块或跨服务追踪验证、审查非局部边界，或在竞争约束间做权衡：跨模块故障排查与重构、代码评审与安全或兼容性审查，或核验多份来源并权衡取舍后给出方案建议；不能只检查局部结果。',
       xhigh: '请求或上下文已呈现多个耦合机制、冲突线索或密集边界需用对照检查排除竞争解释，或后续步骤依赖中间验证结果、需在推进中反复调整方案的复杂多步任务；以及 currentEffort 为 high 仍不足或用户明确要求最彻底处理。',
       max: '例外：极难且不可拆开的单一核心问题，需完成严格论证或穷尽关键反例，且用户明确要求不计时间和用量追求最深推理，或同一任务在 currentEffort 为 xhigh 时仍已证明不够；子任务可并行或步骤多不是理由。',
+    },
+  },
+  // GPT-6.3 Astra 的五个固定档：https://developers.openai.com/api/docs/models/gpt-6.3-astra
+  // Model selection 给出 low、medium、xhigh 示例；结合 Codex Models 整理为本插件的判档条件。
+  // https://developers.openai.com/api/docs/guides/model-selection · https://learn.chatgpt.com/docs/models
+  // 目录默认档：https://github.com/openai/codex/blob/640a5d9e2442628656617620ff45059c2c2aacc2/codex-rs/models-manager/models.json
+  'gpt-6.3-astra': {
+    name: 'GPT-6.3 Astra',
+    defaultEffort: 'low',
+    notes: '看验收时需要做什么：沿用现有规范、保留已有行为、跨边界验证，还是检验哪些假设会改变结论。只按请求和上下文已给出的条件判断，不因要求成品精美、工作时间长或工具多就加档。',
+    levels: {
+      low: '直接问答、快速初稿，或按明确要求和已有风格完成局部修改、整理成稿；不需要探索方案。',
+      medium: '需要规划和局部回归检查的常规任务，例如按设计稿修改界面并保留原有功能、在现有项目中加功能并补测试。',
+      high: '需要跨边界追踪和验证，例如定位跨服务故障、修复并做端到端检查，或综合多份来源、权衡竞争约束后给出可核验的方案。',
+      xhigh: '已有冲突证据或多个竞争解释，需设计对照实验、改变关键假设并检验结论是否反转；不是简单汇总多份材料。',
+      max: '只用于极难的单一核心问题，且用户明确愿意用时间和用量换取最大推理深度，或同一难题在 currentEffort 为 xhigh 时已有具体证据表明推理深度不足。',
     },
   },
 }

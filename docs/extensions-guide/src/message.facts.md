@@ -8,7 +8,7 @@
 
 - 功能 label：「文件路径可点击」（clickable-paths）、「用户消息橙色线框」（user-message-border） —— pi-personal-extensions.ts:30-31, 36-37
 - 路径改写在 Markdown 渲染前进行，只影响显示，会话记录和发给模型的内容不变 —— clickable-paths.ts:9-10, 242
-- 用户消息、助手消息、思考块都把 transformer 传给 Markdown 组件（Pi 1.7.0 起 `messageType` 还有 custom、summary、changelog，并附带可选的 messageId、timestamp；transformer 默认只作用于前三种） —— pi-coding-agent/dist/modes/interactive/components/user-message.js:42；assistant-message.js:116, 148；pi-coding-agent/dist/core/extensions/types.d.ts:1196-1210
+- 用户消息、助手消息、思考块都把 transformer 传给 Markdown 组件（Pi 1.10.0 的 `messageType` 还有 custom、summary、changelog，并附带可选的 messageId、timestamp；transformer 默认只作用于前三种） —— pi-coding-agent/dist/modes/interactive/components/user-message.js:42；assistant-message.js:116, 148；pi-coding-agent/dist/core/extensions/types.d.ts:1211-1225
 - 用户消息默认参与改写（`userMessages` 默认 true） —— clickable-paths.ts:37, 247
 - 线框包装用户消息组件的 render，作用在渲染输出上 —— user-message-border.ts:16-17, 20-23, 43
 
@@ -26,8 +26,8 @@
 - 路径按 `/` 分段做 encodeURIComponent —— clickable-paths.ts:65-66
 - file 选项生成 `file://<路径>`，交给系统默认程序打开，不带行号 —— clickable-paths.ts:59-62, 68-70
 - 改写成 Markdown 链接，行内代码的链接文本保留反引号 —— clickable-paths.ts:143, 193-196
-- 终端支持超链接时 Pi 输出 OSC 8，屏幕只显示链接文字；不支持时显示链接文字和括号里的 URL —— pi-tui/dist/components/markdown.js:659-678；clickable-paths.ts:4-7
-- 屏幕上行内代码不显示反引号，渲染成行内代码样式（图中第 5 步去掉反引号） —— pi-tui/dist/components/markdown.js:656-665
+- 终端支持超链接时 Pi 输出 OSC 8，屏幕只显示链接文字；不支持时显示链接文字，文字与目标不同时才附上括号里的 URL —— pi-tui/dist/components/markdown.js:748-767；clickable-paths.ts:4-7
+- 屏幕上行内代码不显示反引号，渲染成行内代码样式（图中第 5 步去掉反引号） —— pi-tui/dist/components/markdown.js:745-747
 - 带行号的路径找不到文件时，把整串当文件名再试一次，链接不带行号 —— clickable-paths.ts:134-148
 - 候选整体含 `://` 时不解析（图中示例是行内代码 `https://example.com/app.ts`）；裸路径扫描仍可能改写 URL 中的文件名片段 —— clickable-paths.ts:113, 167-172
 - 只有 `FENCE_RE` 匹配的反引号/波浪线围栏内不改写；四空格缩进代码块不匹配，照常改写 —— clickable-paths.ts:204-224（Codex 内存复现）
@@ -60,7 +60,7 @@
 - 正文行原样保留：ANSI、链接、内边距 —— user-message-border.test.mjs:76-82
 - 退回条件：width < 8；行数 < 2；首末行缺少 width−2 个连续普通空格；任一行可见宽度 ≠ width−2 —— user-message-border.ts:21, 24-31；user-message-border.test.mjs:89-94
 - 退回时按完整宽度调用原始渲染，不画边框；功能仍是「已加载」状态（回退只发生在 render 内，不卸载功能） —— user-message-border.ts:21, 31
-- 升级 Pi 后应验证兼容性；`npm run check` 检查类型并执行全部测试 —— README.md:216
+- 升级 Pi 后应验证兼容性；`npm run check` 检查类型并执行全部测试 —— README.md:218
 
 - 本轮重录 personal-menu、personal-switches、statusline-style，后者包含第五项标题开关及状态栏标题；其他认证/聊天录屏保留历史画面并在紧邻图注中标明标题位置已变化，不伪造模型调用 —— docs/extensions-usage/tapes/；两版页面可见历史录屏图注。
 - 删除原视频审查后（/personal 一级菜单和批量开关各少一项），在按 _settings.tape 创建的临时 agent 目录重录 personal-menu、personal-switches、statusline-style、clickable-paths-status、effort-status、effort-model，画面中一级菜单为五项功能加「批量功能开关」；前三个录制前移除了临时目录里的凭据文件，后三个保留凭据文件但不发送模型消息；随后重录 auto-name-model、auto-name-status（旧画面的一级菜单还有已合并的「右下角会话标题」），保留凭据文件但不发送模型消息，两个 tape 去掉一级菜单里多余的一次下移；未重录的只剩 chat-turn —— docs/extensions-usage/tapes/；docs/extensions-usage/media/；extensions/pi-personal-extensions.ts:16-47

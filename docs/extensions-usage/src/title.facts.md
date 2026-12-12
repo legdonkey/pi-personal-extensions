@@ -64,9 +64,9 @@
 - 「自动会话命名」默认开启，可在 `/personal` 里开启 —— README.md:32；入口:18-19
 - 「查看状态」显示暂停时，选「恢复当前会话命名」 —— 命名:478-488, 501
 - 命名模型不可用时的提示指向 `/scoped-models` 和「选择命名模型」 —— 命名:97-100
-- 认证用 `/login`，模型范围用 `/scoped-models` —— Pi 文档 slash-commands.md:14-15；node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:5090, 5110
-- `/scoped-models` 里 Enter 切换只影响当前会话，Esc 只关闭，默认 Ctrl+S 才保存 —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/scoped-models-selector.js:261-267, 306-310, 325-327
-- 全选所有模型时 Pi 把范围存为空列表，「自动会话命名」把空列表当作没有可用模型（列表） —— interactive-mode.js:4696, 4730；命名:82-87
+- 认证用 `/login`，模型范围用 `/scoped-models` —— Pi 文档 slash-commands.md:14-15；node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2815-2819, 2732-2735
+- `/scoped-models` 里 Enter 切换只影响当前会话，Esc 只关闭，默认 Ctrl+S 才保存 —— node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/scoped-models-selector.js:260-269, 305-310, 324-326；interactive-mode.js:4771-4786
+- 全选所有模型时 Pi 用空列表表示会话内的范围不限，「自动会话命名」把空列表当作没有可用模型（列表） —— interactive-mode.js:4741-4754, 4775-4781；命名:82-87
 - 都正常时选「预览建议标题」试一次 —— 命名:300（失败提示指向该菜单项）
 - 其他不起名的情况（图注）：上一轮回复出错或被中断 —— 命名:278-285；命名测试:500
 - 30 秒内没有合格结果时保留原会话名并提示一次（连续失败只提示一次） —— 命名:298, 341-347, 372-377；命名测试:423-449, 478
